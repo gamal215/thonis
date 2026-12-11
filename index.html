@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#043a43">
+<title>ثونيس الغارقة</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#043a43;
+    font-family:"Segoe UI","Noto Kufi Arabic","Cairo","Tahoma",system-ui,sans-serif;
+    color:#f2ece2;user-select:none;-webkit-user-select:none;touch-action:none}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+  #top{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px;flex-direction:column;align-items:flex-end}
+  .res{display:flex;align-items:center;gap:7px;background:rgba(4,42,48,.52);
+    border:1px solid rgba(214,202,189,.16);border-radius:11px;padding:5px 9px 5px 11px;
+    font-size:13px;letter-spacing:.2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:background .3s,border-color .3s}
+  .res.done{background:rgba(20,86,74,.62);border-color:rgba(160,220,190,.42)}
+  .res .n{font-variant-numeric:tabular-nums;min-width:34px;text-align:left;direction:ltr;font-size:12.5px;opacity:.92}
+  .ico{width:15px;height:15px;flex:none;position:relative}
+  .ico.w{background:linear-gradient(180deg,#a97c4f,#6d4a2b);border-radius:2px;transform:rotate(-18deg)}
+  .ico.w:after{content:"";position:absolute;inset:4px 0 auto 0;height:1px;background:rgba(0,0,0,.35);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .ico.s{background:linear-gradient(160deg,#b9b6ad,#6f7069);border-radius:50% 46% 52% 48%}
+  .ico.f{background:linear-gradient(180deg,#8fae6c,#3f6b46);border-radius:0 60% 0 60%;transform:rotate(12deg)}
+  #hint{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;
+    font-size:12.5px;color:#d8e8e4;text-shadow:0 1px 6px rgba(0,0,0,.6);opacity:0;transition:opacity .5s;padding:0 74px}
+  #hint.on{opacity:.9}
+  #build{position:absolute;left:50%;transform:translateX(-50%) translateY(14px);
+    bottom:calc(22px + env(safe-area-inset-bottom));pointer-events:auto;
+    background:linear-gradient(180deg,#2f7d6e,#175a52);color:#f4efe4;border:1px solid rgba(214,202,189,.34);
+    border-radius:14px;padding:12px 26px;font-size:15px;font-weight:600;letter-spacing:.3px;
+    box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;transition:opacity .35s,transform .35s;font-family:inherit}
+  #build.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #build:active{transform:translateX(-50%) scale(.97)}
+  #bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));
+    width:190px;height:4px;border-radius:3px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s;overflow:hidden}
+  #bar.on{opacity:1}
+  #bar i{display:block;height:100%;width:0;background:#e8d8b6;border-radius:3px}
+  #credit{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:10px;font-size:10.5px;
+    color:rgba(232,224,210,.5);letter-spacing:.4px}
+  #splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 30% 18%,#0b5d63 0%,#063d45 46%,#03262c 100%);
+    transition:opacity .8s;padding:0 30px;text-align:center}
+  #splash h1{font-size:31px;font-weight:600;letter-spacing:.5px;color:#f0e7d6;text-shadow:0 3px 26px rgba(0,0,0,.5)}
+  #splash h2{font-size:12.5px;font-weight:400;color:#9fc4bf;margin-top:9px;letter-spacing:1.2px}
+  #splash p{font-size:13px;line-height:1.9;color:#c6d9d4;margin-top:26px;max-width:330px;opacity:.9}
+  #splash b{display:inline-block;margin-top:30px;border:1px solid rgba(232,216,182,.5);color:#f0e7d6;
+    padding:11px 30px;border-radius:12px;font-size:14px;font-weight:600;background:rgba(232,216,182,.08)}
+  #splash.gone{opacity:0;pointer-events:none}
+  #end{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(3,26,30,.55),rgba(3,26,30,.86));opacity:0;pointer-events:none;
+    transition:opacity 1.4s;padding:0 34px;text-align:center}
+  #end.on{opacity:1}
+  #end h3{font-size:23px;color:#f0e7d6;font-weight:600}
+  #end p{font-size:13.5px;color:#b7d2cc;margin-top:14px;line-height:2;max-width:320px}
+  #fade{position:fixed;inset:0;z-index:18;background:#02161a;opacity:0;pointer-events:none;transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div id="top">
+    <div class="res" id="r-w"><div class="ico w"></div><span class="n">0/6</span></div>
+    <div class="res" id="r-s"><div class="ico s"></div><span class="n">0/3</span></div>
+    <div class="res" id="r-f"><div class="ico f"></div><span class="n">0/4</span></div>
+  </div>
+  <div id="hint"></div>
+  <div id="bar"><i></i></div>
+  <button id="build">ابنِ الطوف</button>
+  <div id="credit">© جمال أيمن</div>
+</div>
+<div id="fade"></div>
+<div id="end"><h3>وصلت الجزيرة الثانية</h3><p>تحت الماء، ما زالت ثونيس قائمة.</p></div>
+<div id="splash">
+  <h1>ثونيس الغارقة</h1>
+  <h2>جزيرة واحدة، طوف واحد، عبور واحد</h2>
+  <p>اجمع الخشب والحجر والألياف من الشاطئ، ابنِ طوفًا، واعبر إلى الجزيرة التالية قبل أن يغيب الضوء.</p>
+  <b id="go">اضغط للبدء</b>
+</div>
+<script>
+/* ثونيس الغارقة — © جمال أيمن */
+(function () {
+'use strict';
+
+// ---------- math ----------
+var M = {
+  persp: function (fovy, asp, near, far) {
+    var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far), o = new Float32Array(16);
+    o[0] = f / asp; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = 2 * far * near * nf;
+    return o;
+  },
+  lookAt: function (eye, tgt, up) {
+    var zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+    var l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+    var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    var o = new Float32Array(16);
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+    o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+    o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    o[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    o[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    o[15] = 1;
+    return o;
+  },
+  mul: function (a, b) {
+    var o = new Float32Array(16);
+    for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
+      o[i * 4 + j] = a[j] * b[i * 4] + a[4 + j] * b[i * 4 + 1] + a[8 + j] * b[i * 4 + 2] + a[12 + j] * b[i * 4 + 3];
+    }
+    return o;
+  },
+  trs: function (x, y, z, ry, s) {
+    var c = Math.cos(ry), sn = Math.sin(ry), o = new Float32Array(16);
+    o[0] = c * s; o[1] = 0; o[2] = -sn * s; o[3] = 0;
+    o[4] = 0; o[5] = s; o[6] = 0; o[7] = 0;
+    o[8] = sn * s; o[9] = 0; o[10] = c * s; o[11] = 0;
+    o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+    return o;
+  }
+};
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function smooth(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+
+// deterministic noise
+var SEED = 1337;
+function rnd() { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; }
+function hash2(x, y) {
+  var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+function vnoise(x, y) {
+  var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  var a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return lerp(lerp(a, b, u), lerp(c, d, u), v);
+}
+
+// ---------- world height field ----------
+// islands: blobs of gaussian domes
+var ISLANDS = [
+  { cx: -6, cz: 4, blobs: [[0, 0, 26, 5.2], [-15, 8, 13, 3.4], [13, -6, 14, 3.8], [4, 16, 11, 2.6]], trees: 11 },
+  { cx: 96, cz: -74, blobs: [[0, 0, 24, 4.8], [14, 9, 12, 3.2], [-12, -7, 12, 3.0], [-3, 14, 10, 2.4]], trees: 9 }
+];
+function islandH(isl, x, z) {
+  var h = -3.2;
+  for (var i = 0; i < isl.blobs.length; i++) {
+    var b = isl.blobs[i];
+    var dx = x - (isl.cx + b[0]), dz = z - (isl.cz + b[1]);
+    var d2 = (dx * dx + dz * dz) / (b[2] * b[2]);
+    h += b[3] * Math.exp(-d2 * 1.35);
+  }
+  // gentle warp so the coastline is not a perfect circle
+  var w = (vnoise(x * 0.045 + isl.cx, z * 0.045 + isl.cz) - 0.5) * 2.4;
+  h += w * smooth(-2.0, 3.0, h);
+  // bumps on land
+  h += (vnoise(x * 0.16, z * 0.16) - 0.5) * 0.55 * smooth(0.4, 2.2, h);
+  return h;
+}
+function segDist(px, pz, ax, az, bx, bz) {
+  var vx = bx - ax, vz = bz - az, wx = px - ax, wz = pz - az;
+  var t = clamp((wx * vx + wz * vz) / (vx * vx + vz * vz), 0, 1);
+  return Math.hypot(px - (ax + vx * t), pz - (az + vz * t));
+}
+function groundH(x, z) {
+  var h = -4.9;
+  for (var i = 0; i < ISLANDS.length; i++) { var v = islandH(ISLANDS[i], x, z); if (v > h) h = v; }
+  var d = segDist(x, z, 12, -2, 84, -64);
+  if (d < 34) {
+    var t = 1 - smooth(11, 34, d);
+    var shelf = -2.15 + 0.55 * Math.sin(x * 0.21) * Math.cos(z * 0.17) + (vnoise(x * 0.08, z * 0.08) - 0.5) * 0.7;
+    h = Math.max(h, lerp(-4.9, shelf, t));
+  }
+  return h;
+}
+
+// ---------- gl ----------
+var canvas = document.getElementById('cv');
+var gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+if (!gl) { document.getElementById('go').textContent = 'جهازك لا يدعم WebGL'; return; }
+gl.getExtension('OES_element_index_uint');
+
+function sh(type, src) {
+  var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
+  return s;
+}
+function prog(vs, fs, attrs, unis) {
+  var p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  var o = { p: p, a: {}, u: {} };
+  attrs.forEach(function (n) { o.a[n] = gl.getAttribLocation(p, n); });
+  unis.forEach(function (n) { o.u[n] = gl.getUniformLocation(p, n); });
+  return o;
+}
+
+// ---------- mesh building ----------
+function Builder() { this.d = []; }
+Builder.prototype.v = function (p, n, c) { this.d.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2]); };
+Builder.prototype.tri = function (a, b, c, col, jit) {
+  var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+  var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  var l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+  var j = 1 + ((jit === undefined ? 1 : jit) * (hash2(a[0] * 3.7 + c[2], a[2] * 2.3 + b[1]) - 0.5));
+  var col2 = [col[0] * j, col[1] * j, col[2] * j];
+  this.v(a, [nx, ny, nz], col2); this.v(b, [nx, ny, nz], col2); this.v(c, [nx, ny, nz], col2);
+};
+Builder.prototype.quad = function (a, b, c, d, col, jit) { this.tri(a, b, c, col, jit); this.tri(a, c, d, col, jit); };
+Builder.prototype.box = function (cx, cy, cz, sx, sy, sz, ry, col, jit) {
+  var c = Math.cos(ry), s = Math.sin(ry);
+  function P(x, y, z) { return [cx + x * c - z * s, cy + y, cz + x * s + z * c]; }
+  var x0 = -sx / 2, x1 = sx / 2, y0 = 0, y1 = sy, z0 = -sz / 2, z1 = sz / 2;
+  var p000 = P(x0, y0, z0), p100 = P(x1, y0, z0), p110 = P(x1, y0, z1), p010 = P(x0, y0, z1);
+  var p001 = P(x0, y1, z0), p101 = P(x1, y1, z0), p111 = P(x1, y1, z1), p011 = P(x0, y1, z1);
+  this.quad(p000, p100, p110, p010, col, jit);      // bottom
+  this.quad(p001, p011, p111, p101, col, jit);      // top
+  this.quad(p000, p001, p101, p100, col, jit);      // -z
+  this.quad(p010, p110, p111, p011, col, jit);      // +z
+  this.quad(p000, p010, p011, p001, col, jit);      // -x
+  this.quad(p100, p101, p111, p110, col, jit);      // +x
+};
+Builder.prototype.cyl = function (cx, cy, cz, r0, r1, h, seg, col, jit, tilt) {
+  var tx = tilt ? Math.sin(tilt) : 0, tz = tilt ? Math.cos(tilt) : 0;
+  var prev = null, first = null;
+  for (var i = 0; i <= seg; i++) {
+    var a = i / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    var lo = [cx + ca * r0, cy, cz + sa * r0];
+    var hi = [cx + ca * r1 + tx * h, cy + h, cz + sa * r1 + tz * h];
+    if (prev) this.quad(prev[0], prev[1], hi, lo, col, jit);
+    if (!first) first = [lo, hi];
+    prev = [lo, hi];
+  }
+  var top = [];
+  for (var k = 0; k < seg; k++) {
+    var a2 = k / seg * Math.PI * 2;
+    top.push([cx + Math.cos(a2) * r1 + tx * h, cy + h, cz + Math.sin(a2) * r1 + tz * h]);
+  }
+  for (var k2 = 1; k2 < seg - 1; k2++) this.tri(top[0], top[k2], top[k2 + 1], col, jit);
+};
+Builder.prototype.mesh = function () { return new Float32Array(this.d); };
+
+var C = {
+  sandWet: [0.62, 0.60, 0.53], sand: [0.84, 0.79, 0.73], sand2: [0.80, 0.74, 0.66],
+  gLight: [0.49, 0.62, 0.43], gMid: [0.31, 0.49, 0.36], gDark: [0.16, 0.31, 0.22],
+  autumn: [0.72, 0.67, 0.56], trunk: [0.36, 0.27, 0.19], rock: [0.55, 0.55, 0.51],
+  reed: [0.42, 0.55, 0.36], reedTip: [0.66, 0.73, 0.55],
+  stone: [0.68, 0.65, 0.58], stone2: [0.58, 0.56, 0.50], wood: [0.44, 0.32, 0.22],
+  skin: [0.55, 0.36, 0.24], robe: [0.88, 0.85, 0.77], sail: [0.93, 0.89, 0.80],
+  hull: [0.24, 0.20, 0.16]
+};
+
+function terrainColor(h, x, z) {
+  var n = vnoise(x * 0.12, z * 0.12);
+  var c;
+  if (h < 0.05) c = C.sandWet;
+  else if (h < 1.15) c = n > 0.5 ? C.sand : C.sand2;
+  else if (h < 1.9) c = mix3(C.sand, C.gLight, (h - 1.15) / 0.75);
+  else if (h < 2.8) c = mix3(C.gLight, C.gMid, (h - 1.9) / 0.9);
+  else c = mix3(C.gMid, C.gDark, clamp((h - 2.6) / 2.2, 0, 1));
+  if (h > 1.2 && n > 0.72) c = mix3(c, C.autumn, 0.45);
+  return c;
+}
+function mix3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+
+function buildIsland(isl) {
+  var b = new Builder();
+  var R = 42, step = 1.55, N = Math.round(R * 2 / step);
+  for (var i = 0; i < N; i++) {
+    for (var j = 0; j < N; j++) {
+      var x0 = isl.cx - R + i * step, z0 = isl.cz - R + j * step;
+      var x1 = x0 + step, z1 = z0 + step;
+      var h00 = islandH(isl, x0, z0), h10 = islandH(isl, x1, z0), h11 = islandH(isl, x1, z1), h01 = islandH(isl, x0, z1);
+      if (Math.max(h00, h10, h11, h01) < -3.0) continue;
+      var a = [x0, h00, z0], bb = [x1, h10, z0], cc = [x1, h11, z1], dd = [x0, h01, z1];
+      var col1 = terrainColor((h00 + h10 + h11) / 3, x0 + step * 0.33, z0 + step * 0.66);
+      var col2 = terrainColor((h00 + h11 + h01) / 3, x0 + step * 0.66, z0 + step * 0.33);
+      b.tri(a, cc, bb, col1, 0.14); b.tri(a, dd, cc, col2, 0.14);
+    }
+  }
+  return b;
+}
+
+function buildTree(b, x, z, h, scale, autumn) {
+  var th = 1.9 * scale;
+  b.cyl(x, h - 0.15, z, 0.16 * scale, 0.11 * scale, th, 4, C.trunk, 0.12);
+  var leaf = autumn ? C.autumn : (hash2(x, z) > 0.62 ? C.gLight : C.gMid);
+  var leaf2 = autumn ? mix3(C.autumn, C.gDark, 0.35) : C.gDark;
+  var y = h + th - 0.2;
+  b.cyl(x, y, z, 0.95 * scale, 0.42 * scale, 1.15 * scale, 5, leaf, 0.16, 0.06);
+  b.cyl(x + 0.05, y + 0.95 * scale, z, 0.62 * scale, 0.16 * scale, 0.95 * scale, 5, mix3(leaf, leaf2, 0.4), 0.16);
+}
+
+function buildRock(b, x, z, h, s) {
+  var col = C.rock;
+  var top = [x, h + 0.62 * s, z], bot = [x, h - 0.15 * s, z];
+  var ring = [];
+  for (var i = 0; i < 5; i++) {
+    var a = i / 5 * Math.PI * 2 + hash2(x, i) * 0.6, r = (0.55 + hash2(z, i) * 0.3) * s;
+    ring.push([x + Math.cos(a) * r, h + (0.06 + hash2(i, x) * 0.2) * s, z + Math.sin(a) * r]);
+  }
+  for (var k = 0; k < 5; k++) {
+    var p = ring[k], q = ring[(k + 1) % 5];
+    b.tri(q, p, top, col, 0.2);
+    b.tri(p, q, bot, mix3(col, C.gDark, 0.35), 0.2);
+  }
+}
+
+function buildReeds(b, x, z, h, s) {
+  for (var i = 0; i < 7; i++) {
+    var a = hash2(x + i, z) * Math.PI * 2, r = hash2(z, i + 3) * 0.5 * s;
+    var bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+    var hh = (0.75 + hash2(i, z) * 0.7) * s, w = 0.075 * s;
+    var dir = a + 0.6;
+    var tip = [bx + Math.cos(dir) * 0.22 * s, h + hh, bz + Math.sin(dir) * 0.22 * s];
+    var p1 = [bx - Math.sin(dir) * w, h, bz + Math.cos(dir) * w];
+    var p2 = [bx + Math.sin(dir) * w, h, bz - Math.cos(dir) * w];
+    b.tri(p1, p2, tip, i % 3 === 0 ? C.reedTip : C.reed, 0.18);
+    b.tri(p2, p1, tip, i % 3 === 0 ? C.reedTip : C.reed, 0.18);
+  }
+}
+
+function buildColumn(b, x, y, z, h, tilt, broken) {
+  b.cyl(x, y - 0.3, z, 0.62, 0.55, h, 7, C.stone, 0.16, tilt);
+  if (!broken) b.box(x + Math.sin(tilt) * h, y + h - 0.3, z + Math.cos(tilt) * h, 1.5, 0.32, 1.5, 0.3, C.stone2, 0.1);
+}
+function buildBlock(b, x, y, z, ry, s) {
+  b.box(x, y - 0.2, z, 1.7 * s, 0.85 * s, 1.25 * s, ry, C.stone2, 0.14);
+}
+function buildObelisk(b, x, y, z, h, tilt) {
+  b.cyl(x, y - 0.4, z, 0.62, 0.3, h, 4, C.stone, 0.1, tilt);
+  b.cyl(x + Math.sin(tilt) * h, y + h - 0.4, z + Math.cos(tilt) * h, 0.3, 0.02, 0.9, 4, C.stone2, 0.1);
+}
+function buildStatue(b, x, y, z, ry, s) {
+  // a fallen royal head: headdress block, face block, nose
+  var c = Math.cos(ry), sn = Math.sin(ry);
+  function P(dx, dz) { return [x + dx * c - dz * sn, z + dx * sn + dz * c]; }
+  var p = P(0, 0);
+  b.box(p[0], y - 0.2, p[1], 2.5 * s, 2.2 * s, 2.2 * s, ry, C.stone, 0.08);
+  var q = P(0.2 * s, 1.0 * s);
+  b.box(q[0], y + 0.4 * s, q[1], 1.9 * s, 0.55 * s, 1.9 * s, ry, C.stone2, 0.08);
+  var n = P(0, 1.15 * s);
+  b.box(n[0], y + 1.1 * s, n[1], 0.55 * s, 0.6 * s, 0.5 * s, ry, C.stone2, 0.08);
+}
+function buildWreck(b, x, y, z, ry, s) {
+  var c = Math.cos(ry), sn = Math.sin(ry);
+  for (var i = 0; i < 7; i++) {
+    var dz = (i - 3) * 0.75 * s;
+    var px = x - dz * sn, pz = z + dz * c;
+    var hh = (1.4 - Math.abs(i - 3) * 0.22) * s;
+    b.box(px, y - 0.3, pz, 0.22 * s, hh, 0.3 * s, ry + 0.12, C.hull, 0.2);
+  }
+  b.box(x - 1.6 * s * c, y + 0.1, z - 1.6 * s * sn, 4.4 * s, 0.22 * s, 0.7 * s, ry + 0.9, C.hull, 0.2);
+}
+
+function buildRaftMesh() {
+  var b = new Builder();
+  for (var i = 0; i < 7; i++) {
+    var z = (i - 3) * 0.42;
+    b.cyl(0, 0, z, 0.2, 0.2, 3.2, 5, C.wood, 0.14);
+  }
+  // rotate logs to lie along X: cyl builds along +Y, so we build upright and the model matrix tilts it
+  return b;
+}
+
+// ---------- textures ----------
+function depthTexture() {
+  var S = 160, half = 210, data = new Uint8Array(S * S * 4);
+  for (var j = 0; j < S; j++) {
+    for (var i = 0; i < S; i++) {
+      var x = -half + (i + 0.5) / S * half * 2, z = -half + (j + 0.5) / S * half * 2;
+      var d = Math.max(0, -groundH(x, z));
+      var v = Math.round(clamp(d / 13, 0, 1) * 255);
+      var o = (j * S + i) * 4;
+      data[o] = v; data[o + 1] = v; data[o + 2] = v; data[o + 3] = 255;
+    }
+  }
+  var t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return { tex: t, half: half };
+}
+
+function sparkleTexture() {
+  var S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  var g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+  for (var i = 0; i < 150; i++) {
+    var x = rnd() * S, y = rnd() * S, r = 0.55 + Math.pow(rnd(), 2) * 1.1;
+    var a = 0.35 + rnd() * 0.65;
+    var gr = g.createRadialGradient(x, y, 0, x, y, r * 2.2);
+    gr.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+    gr.addColorStop(0.45, 'rgba(255,255,255,' + a * 0.35 + ')');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.2, 0, 6.2832); g.fill();
+  }
+  var t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  return t;
+}
+
+// ---------- buffers ----------
+function vbo(data) {
+  var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  return { buf: b, count: data.length / 9 };
+}
+function waterGrid() {
+  var N = 132, R = 190, pos = new Float32Array((N + 1) * (N + 1) * 2);
+  var idx = new Uint16Array(N * N * 6), k = 0;
+  for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) {
+    pos[k++] = -R + i / N * R * 2; pos[k++] = -R + j / N * R * 2;
+  }
+  k = 0;
+  for (var j2 = 0; j2 < N; j2++) for (var i2 = 0; i2 < N; i2++) {
+    var a = j2 * (N + 1) + i2, b2 = a + 1, c = a + N + 1, d = c + 1;
+    idx[k++] = a; idx[k++] = c; idx[k++] = b2; idx[k++] = b2; idx[k++] = c; idx[k++] = d;
+  }
+  var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+  var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  return { pos: vb, idx: ib, n: idx.length };
+}
+function discMesh(seg) {
+  var pos = [];
+  for (var i = 0; i < seg; i++) {
+    var a = i / seg * Math.PI * 2, b2 = (i + 1) / seg * Math.PI * 2;
+    pos.push(0, 0, 0, Math.cos(a), 0, Math.sin(a), Math.cos(b2), 0, Math.sin(b2));
+  }
+  var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+  return { buf: vb, count: seg * 3 };
+}
+
+// ---------- shaders ----------
+var LIT_VS = [
+'attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol;',
+'uniform mat4 uVP; uniform mat4 uModel;',
+'varying vec3 vN; varying vec3 vC; varying vec3 vW;',
+'void main(){ vec4 w = uModel*vec4(aPos,1.0); vW = w.xyz;',
+' vN = mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNrm; vC = aCol;',
+' gl_Position = uVP*w; }'].join('\n');
+
+var LIT_FS = [
+'precision mediump float;',
+'varying vec3 vN; varying vec3 vC; varying vec3 vW;',
+'uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uSky; uniform vec3 uGnd;',
+'uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uCam;',
+'uniform sampler2D uDepth; uniform float uDepthHalf; uniform float uTime; uniform float uCaustic;',
+'float caustic(vec2 p, float t){',
+' vec2 q = p*0.5 + vec2(t*0.06, -t*0.05);',
+' float a = sin(q.x*1.9 + sin(q.y*2.3 + t*0.7));',
+' float b = sin(q.y*2.1 + sin(q.x*1.7 - t*0.6));',
+' return pow(1.0 - clamp(abs(a+b)*0.5, 0.0, 1.0), 3.0); }',
+'void main(){',
+' vec3 N = normalize(vN);',
+' float ndl = max(dot(N,uSun),0.0);',
+' vec3 amb = mix(uGnd, uSky, 0.5+0.5*N.y);',
+' vec3 col = vC*(amb*1.02 + uSunCol*ndl*1.06);',
+' vec3 V = normalize(uCam - vW);',
+' col += uSunCol*pow(1.0-max(dot(N,V),0.0), 4.0)*0.10;',
+' if (uCaustic > 0.5 && vW.y < 0.6) {',
+'  float d = texture2D(uDepth, vW.xz/uDepthHalf*0.5+0.5).r;',
+'  float shallow = 1.0 - smoothstep(0.04, 0.22, d);',
+'  col += vec3(0.42,0.56,0.52)*caustic(vW.xz*2.2, uTime)*shallow*0.16;',
+'  col *= mix(1.0, 0.72, smoothstep(0.0, 0.35, d));',
+' }',
+' float dist = length(uCam - vW);',
+' col = mix(col, uFog, smoothstep(uFogR.x, uFogR.y, dist));',
+' gl_FragColor = vec4(col, 1.0); }'].join('\n');
+
+var WATER_VS = [
+'attribute vec2 aPos;',
+'uniform mat4 uVP; uniform mediump float uTime;',
+'varying vec3 vW; varying vec2 vXZ;',
+'void main(){',
+' float t = uTime; vec2 p = aPos;',
+' float h = 0.14*sin(p.x*0.40 + t*0.85) + 0.10*sin(p.y*0.53 - t*0.72)',
+'  + 0.065*sin((p.x+p.y)*0.92 + t*1.25) + 0.035*sin(p.x*1.6 - p.y*1.15 + t*1.8);',
+' h *= 1.0 + smoothstep(30.0, 150.0, length(p))*1.3;',
+' vW = vec3(p.x, h, p.y); vXZ = p;',
+' gl_Position = uVP*vec4(vW, 1.0); }'].join('\n');
+
+var WATER_FS = [
+'precision mediump float;',
+'varying vec3 vW; varying vec2 vXZ;',
+'uniform sampler2D uDepth; uniform sampler2D uSpark;',
+'uniform vec3 uCam; uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFog;',
+'uniform vec3 uShallowA; uniform vec3 uShallowB; uniform vec3 uDeepA; uniform vec3 uDeepB;',
+'uniform vec2 uFogR; uniform float uTime; uniform float uDepthHalf; uniform float uGlit;',
+'void main(){',
+' float t = uTime;',
+' float d = texture2D(uDepth, vXZ/uDepthHalf*0.5+0.5).r;',
+' vec2 g = vec2(0.14*0.40*cos(vXZ.x*0.40+t*0.85) + 0.065*0.92*cos((vXZ.x+vXZ.y)*0.92+t*1.25),',
+'               0.10*0.53*cos(vXZ.y*0.53-t*0.72) + 0.065*0.92*cos((vXZ.x+vXZ.y)*0.92+t*1.25));',
+' g += vec2(cos(vXZ.x*2.6+t*2.0), sin(vXZ.y*2.9-t*1.6))*0.030;',
+' vec3 N = normalize(vec3(-g.x, 1.0, -g.y));',
+' vec3 col = mix(uShallowA, uShallowB, smoothstep(0.01, 0.16, d));',
+' col = mix(col, uDeepA, smoothstep(0.12, 0.42, d));',
+' col = mix(col, uDeepB, smoothstep(0.40, 0.95, d));',
+' float shallow = 1.0 - smoothstep(0.03, 0.20, d);',
+' float wob = 0.5 + 0.5*sin(vXZ.x*0.8 + vXZ.y*0.62 + t*1.5);',
+' float wob2 = 0.5 + 0.5*sin(vXZ.x*1.9 - vXZ.y*1.4 - t*2.1);',
+' float shore = 1.0 - smoothstep(0.006, 0.038, d);',
+' float foam = shore*(0.55 + 0.45*wob) + smoothstep(0.040,0.055,d)*(1.0-smoothstep(0.055,0.080,d))*(0.28+0.30*wob2);',
+' foam = clamp(foam, 0.0, 1.0);',
+' vec3 V = normalize(uCam - vW);',
+' vec3 R = reflect(-V, N);',
+' float spec = pow(max(dot(R, uSun), 0.0), 26.0);',
+' float lobe = pow(max(dot(R, uSun), 0.0), 5.0);',
+' vec2 sd = normalize(uSun.xz);',
+' vec2 rel = vXZ - uCam.xz;',
+' float along = dot(rel, sd);',
+' float across = abs(dot(rel, vec2(-sd.y, sd.x)));',
+' float path = smoothstep(-4.0, 10.0, along) * exp(-across*across/(28.0 + max(along,0.0)*max(along,0.0)*0.055));',
+' float s1 = texture2D(uSpark, vXZ*0.115 + vec2(t*0.022, t*0.009)).r;',
+' float s2 = texture2D(uSpark, vXZ*0.070 - vec2(t*0.013, t*0.018)).r;',
+' float spark = smoothstep(0.30, 1.0, max(s1, s2*0.85));',
+' float tw = 0.45 + 0.55*sin(t*6.0 + vXZ.x*4.0 + vXZ.y*3.0);',
+' float glit = (path*2.2 + lobe*1.0 + spec*1.4) * spark * tw;',
+' col += vec3(1.0, 0.94, 0.82)*glit*uGlit;',
+' col += uSunCol*path*(0.10 + 0.05*wob)*uGlit;',
+' col += uSunCol*spec*0.55;',
+' float fres = pow(1.0 - max(dot(normalize(uCam-vW), N), 0.0), 4.0);',
+' col = mix(col, vec3(0.08, 0.21, 0.24), fres*0.45);',
+' col += vec3(0.05,0.11,0.12)*shallow*(0.5+0.5*sin(vXZ.x*0.6+t*0.8));',
+' col = mix(col, vec3(0.90,0.94,0.92), foam*0.78);',
+' float alpha = mix(0.40, 0.90, smoothstep(0.02, 0.55, d));',
+' alpha = max(alpha, foam*0.85);',
+' float dist = length(uCam - vW);',
+' vec3 fc = mix(col, uFog, smoothstep(uFogR.x, uFogR.y, dist));',
+' alpha = mix(alpha, 1.0, smoothstep(uFogR.x*0.9, uFogR.y*1.05, dist));',
+' gl_FragColor = vec4(fc, alpha); }'].join('\n');
+
+var SKY_VS = [
+'attribute vec2 aPos; varying vec2 vNdc;',
+'void main(){ vNdc = aPos; gl_Position = vec4(aPos, 0.999, 1.0); }'].join('\n');
+
+var SKY_FS = [
+'precision mediump float;',
+'varying vec2 vNdc;',
+'uniform mat4 uInvVP; uniform vec3 uCam; uniform vec3 uSun;',
+'uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHaze; uniform vec3 uSunCol;',
+'void main(){',
+' vec4 p = uInvVP*vec4(vNdc, 1.0, 1.0);',
+' vec3 dir = normalize(p.xyz/p.w - uCam);',
+' float y = dir.y;',
+' vec3 col = mix(uHorizon, uZenith, smoothstep(0.0, 0.19, y));',
+' col = mix(uHaze, col, smoothstep(-0.015, 0.055, y));',
+' float sd = max(dot(dir, uSun), 0.0);',
+' col += uSunCol*pow(sd, 9.0)*0.26;',
+' col += uSunCol*pow(sd, 200.0)*0.9;',
+' col += uSunCol*smoothstep(0.99975, 0.99990, sd)*1.2;',
+' gl_FragColor = vec4(col, 1.0); }'].join('\n');
+
+var SHADOW_VS = [
+'attribute vec3 aPos; uniform mat4 uVP; uniform mat4 uModel; varying float vR;',
+'void main(){ vR = length(aPos.xz); gl_Position = uVP*uModel*vec4(aPos,1.0); }'].join('\n');
+var SHADOW_FS = [
+'precision mediump float; varying float vR; uniform float uAlpha;',
+'void main(){ float a = uAlpha*(1.0 - smoothstep(0.30, 1.0, vR)); gl_FragColor = vec4(0.02,0.10,0.11, a); }'].join('\n');
+
+var litP = prog(LIT_VS, LIT_FS, ['aPos', 'aNrm', 'aCol'],
+  ['uVP', 'uModel', 'uSun', 'uSunCol', 'uSky', 'uGnd', 'uFog', 'uFogR', 'uCam', 'uDepth', 'uDepthHalf', 'uTime', 'uCaustic']);
+var waterP = prog(WATER_VS, WATER_FS, ['aPos'],
+  ['uVP', 'uCam', 'uSun', 'uSunCol', 'uFog', 'uShallowA', 'uShallowB', 'uDeepA', 'uDeepB', 'uFogR', 'uTime', 'uDepth', 'uDepthHalf', 'uSpark', 'uGlit']);
+var skyP = prog(SKY_VS, SKY_FS, ['aPos'], ['uInvVP', 'uCam', 'uSun', 'uZenith', 'uHorizon', 'uHaze', 'uSunCol']);
+var shadowP = prog(SHADOW_VS, SHADOW_FS, ['aPos'], ['uVP', 'uModel', 'uAlpha']);
+
+// ---------- world ----------
+var staticB = new Builder();
+var nodes = [];       // harvestable
+var nodeMeshes = [];
+
+function place(isl, count, hmin, hmax, spread) {
+  var out = [], tries = 0;
+  while (out.length < count && tries < 900) {
+    tries++;
+    var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 30;
+    var x = isl.cx + Math.cos(a) * r, z = isl.cz + Math.sin(a) * r;
+    var h = islandH(isl, x, z);
+    if (h < hmin || h > hmax) continue;
+    var ok = true;
+    for (var i = 0; i < out.length; i++) {
+      if ((out[i][0] - x) * (out[i][0] - x) + (out[i][1] - z) * (out[i][1] - z) < spread * spread) { ok = false; break; }
+    }
+    if (ok) out.push([x, z, h]);
+  }
+  return out;
+}
+
+// island 1: the starting island
+var isl1 = ISLANDS[0];
+var trees1 = place(isl1, 8, 1.5, 4.6, 4.2);
+var rocks1 = place(isl1, 4, 0.35, 1.5, 4.0);
+var reeds1 = place(isl1, 5, 0.25, 1.3, 3.4);
+// island 2: the far island
+var isl2 = ISLANDS[1];
+var trees2 = place(isl2, 7, 1.5, 4.6, 4.4);
+
+for (var i = 0; i < trees1.length; i++) {
+  var t = trees1[i];
+  var nb = new Builder(); buildTree(nb, 0, 0, 0, 1.0 + hash2(t[0], t[1]) * 0.35, hash2(t[1], t[0]) > 0.82);
+  nodeMeshes.push({ mesh: vbo(nb.mesh()), type: 'wood', x: t[0], y: t[2], z: t[1], taken: 0, r: 1.5 });
+  nodes.push(nodeMeshes[nodeMeshes.length - 1]);
+}
+for (var i = 0; i < rocks1.length; i++) {
+  var r2 = rocks1[i], rb = new Builder();
+  buildRock(rb, 0, 0, 0, 0.9 + hash2(r2[0], r2[1]) * 0.5);
+  nodeMeshes.push({ mesh: vbo(rb.mesh()), type: 'stone', x: r2[0], y: r2[2], z: r2[1], taken: 0, r: 1.2 });
+  nodes.push(nodeMeshes[nodeMeshes.length - 1]);
+}
+for (var i = 0; i < reeds1.length; i++) {
+  var f = reeds1[i], fb = new Builder();
+  buildReeds(fb, 0, 0, 0, 1.0);
+  nodeMeshes.push({ mesh: vbo(fb.mesh()), type: 'fibre', x: f[0], y: f[2], z: f[1], taken: 0, r: 1.1 });
+  nodes.push(nodeMeshes[nodeMeshes.length - 1]);
+}
+for (var i = 0; i < trees2.length; i++) {
+  var t2 = trees2[i];
+  buildTree(staticB, t2[0], t2[2], t2[1], 1.0 + hash2(t2[0], t2[1]) * 0.3, hash2(t2[1], t2[0]) > 0.8);
+}
+
+// the drowned city, laid along the crossing
+var PATH_A = [-6, 4], PATH_B = [96, -74];
+function pathPoint(t, off) {
+  var x = lerp(PATH_A[0], PATH_B[0], t), z = lerp(PATH_A[1], PATH_B[1], t);
+  var dx = PATH_B[0] - PATH_A[0], dz = PATH_B[1] - PATH_A[1], l = Math.hypot(dx, dz);
+  return [x + (-dz / l) * off, z + (dx / l) * off];
+}
+var ruinSpots = [[0.14, -7], [0.17, 8], [0.21, -15], [0.25, 2], [0.29, 13], [0.33, -4], [0.37, -18], [0.41, 7], [0.45, -2], [0.49, 15], [0.53, -10], [0.57, 4], [0.61, -16], [0.65, 10], [0.69, -3], [0.73, -19], [0.77, 6], [0.81, 14]];
+for (var i = 0; i < ruinSpots.length; i++) {
+  var pp = pathPoint(ruinSpots[i][0], ruinSpots[i][1]);
+  var gy = groundH(pp[0], pp[1]);
+  var kind = i % 5;
+  if (kind === 0) buildColumn(staticB, pp[0], gy, pp[1], 4.2 + hash2(pp[0], pp[1]) * 2.6, (hash2(pp[1], pp[0]) - 0.5) * 0.35, i % 3 === 0);
+  else if (kind === 1) { buildBlock(staticB, pp[0], gy, pp[1], hash2(pp[0], 2) * 3.1, 1.5); buildBlock(staticB, pp[0] + 1.9, gy - 0.2, pp[1] + 1.6, hash2(pp[0], 4) * 3.1, 1.1); }
+  else if (kind === 2) buildObelisk(staticB, pp[0], gy, pp[1], 5.6, (hash2(pp[0], pp[1]) - 0.5) * 0.4);
+  else if (kind === 3) buildStatue(staticB, pp[0], gy, pp[1], hash2(pp[0], 7) * 6.28, 1.5);
+  else { buildColumn(staticB, pp[0], gy, pp[1], 2.6, 0.1, true); buildBlock(staticB, pp[0] + 2.2, gy, pp[1] + 1.4, 0.7, 0.8); }
+}
+// a wreck near the far island
+var wp = pathPoint(0.9, 6);
+buildWreck(staticB, wp[0], groundH(wp[0], wp[1]), wp[1], 0.8, 1.0);
+
+// island meshes
+var m1 = buildIsland(ISLANDS[0]).mesh();
+var m2 = buildIsland(ISLANDS[1]).mesh();
+var mAll = new Float32Array(staticB.d.length + m1.length + m2.length);
+mAll.set(staticB.d, 0); mAll.set(m1, staticB.d.length); mAll.set(m2, staticB.d.length + m1.length);
+var staticVBO = vbo(mAll);
+
+// deep sea floor
+var floorB = new Builder();
+floorB.quad([-230, -9.5, -230], [-230, -9.5, 230], [230, -9.5, 230], [230, -9.5, -230], [0.13, 0.30, 0.32], 0);
+var floorVBO = vbo(floorB.mesh());
+
+// ---------- actors ----------
+function characterMesh() {
+  var b = new Builder();
+  b.cyl(0, 0.02, 0, 0.33, 0.24, 1.16, 6, [0.90, 0.88, 0.80], 0.10);   // galabeya
+  b.cyl(0, 0.62, 0, 0.30, 0.29, 0.13, 6, [0.16, 0.30, 0.31], 0.06);   // sash
+  b.box(0, 1.16, 0, 0.40, 0.14, 0.26, 0.0, [0.88, 0.85, 0.76], 0.05); // shoulders
+  b.box(0, 1.28, 0, 0.24, 0.26, 0.24, 0.0, C.skin, 0.06);             // head
+  b.box(0, 1.50, -0.01, 0.30, 0.09, 0.30, 0.0, [0.92, 0.89, 0.79], 0.05); // head cloth
+  return vbo(b.mesh());
+}
+function armMesh() {
+  var b = new Builder();
+  b.cyl(0, 0, 0, 0.085, 0.075, 0.56, 4, C.skin, 0.08);
+  return vbo(b.mesh());
+}
+function raftMesh() {
+  var b = new Builder();
+  for (var i = 0; i < 7; i++) {
+    var z = (i - 3) * 0.42;
+    b.box(0, 0, z, 3.3, 0.30, 0.40, 0.0, i % 2 ? C.wood : [0.50, 0.37, 0.25], 0.16);
+  }
+  b.box(0, 0.28, -1.35, 0.34, 0.12, 3.1, 0.0, [0.38, 0.28, 0.19], 0.12);
+  b.box(0, 0.28, 1.35, 0.34, 0.12, 3.1, 0.0, [0.38, 0.28, 0.19], 0.12);
+  b.box(0.15, 0.30, 0, 0.12, 3.3, 0.12, 0.0, [0.34, 0.26, 0.18], 0.1);
+  b.tri([0.15, 3.5, 0], [0.15, 1.05, 0], [-0.9, 1.05, 0], C.sail, 0.05);
+  b.tri([0.15, 3.5, 0], [-0.9, 1.05, 0], [0.15, 1.05, 0], C.sail, 0.05);
+  b.box(0.12, 3.35, 0, 0.2, 0.12, 0.12, 0, [0.34, 0.26, 0.18], 0.1);
+  return vbo(b.mesh());
+}
+var bodyVBO = characterMesh(), armVBO = armMesh(), raftVBO = raftMesh();
+var disc = discMesh(14);
+var depthTex = depthTexture();
+var sparkTex = sparkleTexture();
+var water = waterGrid();
+var skyBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+// ---------- mat4 inverse ----------
+function inv4(m) {
+  var o = new Float32Array(16);
+  var a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3], a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+  var a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11], a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+  var b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10;
+  var b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  var b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30;
+  var b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  var det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!det) return o;
+  det = 1 / det;
+  o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+  o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+  o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+  o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+  o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+  o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+  o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+  o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+  o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+  o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+  o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+  o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+  o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+  o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+  o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+  o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+  return o;
+}
+
+// ---------- state ----------
+var NEED = { wood: 6, stone: 3, fibre: 4 };
+var SUN = (function () { var v = [0.55, 0.36, -0.83], l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
+var FOG = [0.58, 0.56, 0.51];
+
+var S = {
+  started: false, mode: 'walk', wood: 0, stone: 0, fibre: 0,
+  px: 0, pz: 0, py: 0, yaw: 0, moving: 0, step: 0,
+  camYaw: 0, gather: null, raft: null, done: 0, t: 0, dusk: 0
+};
+
+// start on the beach facing the far island
+(function () {
+  var dx = PATH_B[0] - PATH_A[0], dz = PATH_B[1] - PATH_A[1], l = Math.hypot(dx, dz);
+  dx /= l; dz /= l;
+  var base = Math.atan2(dx, dz), pick = null;
+  for (var a = 0; a < 1.5 && !pick; a += 0.09) {
+    for (var sgn = 1; sgn >= -1 && !pick; sgn -= 2) {
+      var ang = base + a * sgn, ddx = Math.sin(ang), ddz = Math.cos(ang);
+      var r = 6;
+      for (; r < 46; r += 0.4) if (islandH(ISLANDS[0], ISLANDS[0].cx + ddx * r, ISLANDS[0].cz + ddz * r) < 1.3) break;
+      var px = ISLANDS[0].cx + ddx * (r - 1.6), pz = ISLANDS[0].cz + ddz * (r - 1.6);
+      var clear = true;
+      for (var i = 0; i < nodes.length; i++) {
+        if (Math.hypot(nodes[i].x - px, nodes[i].z - pz) < 7.5) { clear = false; break; }
+      }
+      if (clear) pick = [px, pz, ang];
+    }
+  }
+  if (!pick) pick = [ISLANDS[0].cx + dx * 18, ISLANDS[0].cz + dz * 18, base];
+  S.px = pick[0]; S.pz = pick[1]; S.yaw = pick[2];
+  S.camYaw = S.yaw;
+  S.py = groundH(S.px, S.pz);
+})();
+
+var camDist = 10.2, camPitch = 26 * Math.PI / 180, camTargetYaw = S.yaw, camYaw = S.yaw;
+var vp = new Float32Array(16);
+
+function waveH(x, z, t) {
+  var h = 0.14 * Math.sin(x * 0.40 + t * 0.85) + 0.10 * Math.sin(z * 0.53 - t * 0.72)
+    + 0.065 * Math.sin((x + z) * 0.92 + t * 1.25) + 0.035 * Math.sin(x * 1.6 - z * 1.15 + t * 1.8);
+  return h;
+}
+
+// ---------- ui ----------
+var elW = document.querySelector('#r-w .n'), elS = document.querySelector('#r-s .n'), elF = document.querySelector('#r-f .n');
+var rW = document.getElementById('r-w'), rS = document.getElementById('r-s'), rF = document.getElementById('r-f');
+var elHint = document.getElementById('hint'), elBuild = document.getElementById('build');
+var elBar = document.getElementById('bar'), elBarI = elBar.querySelector('i');
+var elSplash = document.getElementById('splash'), elEnd = document.getElementById('end'), elFade = document.getElementById('fade');
+var hintTimer = 0, hintText = '';
+
+function setHint(txt, ms) {
+  if (txt !== hintText) { hintText = txt; elHint.textContent = txt; }
+  elHint.classList.toggle('on', !!txt);
+  hintTimer = ms ? ms / 1000 : 0;
+}
+function refreshHud() {
+  elW.textContent = S.wood + '/' + NEED.wood; rW.classList.toggle('done', S.wood >= NEED.wood);
+  elS.textContent = S.stone + '/' + NEED.stone; rS.classList.toggle('done', S.stone >= NEED.stone);
+  elF.textContent = S.fibre + '/' + NEED.fibre; rF.classList.toggle('done', S.fibre >= NEED.fibre);
+  var ready = S.wood >= NEED.wood && S.stone >= NEED.stone && S.fibre >= NEED.fibre;
+  if (!S.raft) elBuild.classList.toggle('on', ready && S.mode === 'walk');
+  else elBuild.classList.remove('on');
+}
+refreshHud();
+
+// ---------- input ----------
+var stick = { active: false, id: -1, x0: 0, y0: 0, x: 0, y: 0, dx: 0, dy: 0 };
+var keys = {};
+
+function onDown(e) {
+  if (!S.started) return;
+  var p = pick(e.clientX, e.clientY);
+  if (p) { startGather(p); return; }
+  if (S.mode === 'walk' && S.raft && !S.raft.boarded) {
+    var rp = projectPoint(S.raft.x, 0.4, S.raft.z);
+    if (rp && Math.hypot(rp[0] - e.clientX, rp[1] - e.clientY) < 95) { boardRaft(); return; }
+  }
+  stick.active = true; stick.id = e.pointerId; stick.x0 = e.clientX; stick.y0 = e.clientY;
+  stick.x = e.clientX; stick.y = e.clientY; stick.dx = 0; stick.dy = 0;
+}
+function onMove(e) {
+  if (!stick.active || e.pointerId !== stick.id) return;
+  var dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, l = Math.hypot(dx, dy), max = 52;
+  if (l > max) { dx *= max / l; dy *= max / l; }
+  stick.dx = dx / max; stick.dy = dy / max;
+}
+function onUp(e) {
+  if (e.pointerId === stick.id) { stick.active = false; stick.dx = 0; stick.dy = 0; stick.id = -1; }
+}
+canvas.addEventListener('pointerdown', onDown);
+canvas.addEventListener('pointermove', onMove);
+canvas.addEventListener('pointerup', onUp);
+canvas.addEventListener('pointercancel', onUp);
+window.addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = 1; });
+window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = 0; });
+
+function projectPoint(x, y, z) {
+  var m = vp;
+  var cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+  var cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+  var cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+  if (cw <= 0.05) return null;
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  return [(cx / cw * 0.5 + 0.5) * w, (1 - (cy / cw * 0.5 + 0.5)) * h, cw];
+}
+function pick(sx, sy) {
+  var best = null, bd = 78 * 78;
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (n.taken) continue;
+    var d = Math.hypot(n.x - S.px, n.z - S.pz);
+    if (d > 4.2) continue;
+    var sp = projectPoint(n.x, n.y + 0.9, n.z);
+    if (!sp) continue;
+    var dd = (sp[0] - sx) * (sp[0] - sx) + (sp[1] - sy) * (sp[1] - sy);
+    if (dd < bd) { bd = dd; best = n; }
+  }
+  return best;
+}
+function startGather(n) {
+  if (S.mode !== 'walk' || S.gather) return;
+  S.gather = { node: n, t: 0 };
+  S.yaw = Math.atan2(n.x - S.px, n.z - S.pz);
+  camTargetYaw = S.yaw;
+}
+function boardRaft() {
+  if (!S.raft || S.raft.boarded) return;
+  S.raft.boarded = true; S.mode = 'raft';
+  setHint('اسحب لدفع الطوف', 4200);
+}
+
+// ---------- transforms ----------
+function T(x, y, z) { var o = new Float32Array(16); o[0] = o[5] = o[10] = o[15] = 1; o[12] = x; o[13] = y; o[14] = z; return o; }
+function Rx(a) { var o = new Float32Array(16); o[0] = o[15] = 1; var c = Math.cos(a), s = Math.sin(a); o[5] = c; o[6] = s; o[9] = -s; o[10] = c; return o; }
+function Ry(a) { var o = new Float32Array(16); o[5] = o[15] = 1; var c = Math.cos(a), s = Math.sin(a); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+function Sc(a) { var o = new Float32Array(16); o[0] = o[5] = o[10] = a; o[15] = 1; return o; }
+var IDENT = T(0, 0, 0);
+function chain() { var m = arguments[0]; for (var i = 1; i < arguments.length; i++) m = M.mul(m, arguments[i]); return m; }
+function angLerp(a, b, t) { var d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
+
+// ---------- update ----------
+function harvest(n) {
+  n.taken = 1; n.anim = 0;
+  if (n.type === 'wood') S.wood++; else if (n.type === 'stone') S.stone++; else S.fibre++;
+  refreshHud();
+  if (S.wood >= NEED.wood && S.stone >= NEED.stone && S.fibre >= NEED.fibre) setHint('المواد كاملة — ابنِ الطوف', 6000);
+}
+function buildRaft() {
+  if (S.raft) return;
+  var dx = PATH_B[0] - S.px, dz = PATH_B[1] - S.pz, l = Math.hypot(dx, dz); dx /= l; dz /= l;
+  var x = S.px, z = S.pz, r = 0;
+  for (; r < 24; r += 0.3) {
+    x = S.px + dx * r; z = S.pz + dz * r;
+    if (groundH(x, z) < -0.55) break;
+  }
+  S.raft = { x: x, z: z, yaw: Math.atan2(dx, dz), boarded: false };
+  refreshHud();
+  setHint('اذهب إلى الطوف واضغط عليه للإبحار', 7000);
+}
+elBuild.addEventListener('click', function (e) { e.preventDefault(); buildRaft(); });
+
+function land() {
+  S.mode = 'done';
+  elFade.style.opacity = '1';
+  setTimeout(function () { elEnd.classList.add('on'); }, 700);
+}
+
+function update(dt) {
+  S.t += dt;
+  S.dusk = clamp(S.t / 300, 0, 1);
+  var f = 0, s = 0;
+  if (stick.active) { s += stick.dx; f += -stick.dy; }
+  if (keys['w'] || keys['arrowup']) f += 1;
+  if (keys['s'] || keys['arrowdown']) f -= 1;
+  if (keys['a'] || keys['arrowleft']) s -= 1;
+  if (keys['d'] || keys['arrowright']) s += 1;
+  var mag = Math.hypot(f, s);
+  if (mag > 1) { f /= mag; s /= mag; }
+
+  if (S.mode === 'walk') {
+    if (S.gather) {
+      var g = S.gather; g.t += dt;
+      elBar.classList.add('on'); elBarI.style.width = Math.min(100, g.t / 0.8 * 100) + '%';
+      if (g.t >= 0.8) { harvest(g.node); S.gather = null; elBar.classList.remove('on'); }
+      f = 0; s = 0;
+    }
+    if (!S.gather && mag > 0.06) {
+      var fx = Math.sin(S.camYaw), fz = Math.cos(S.camYaw);
+      var rx = Math.cos(S.camYaw), rz = -Math.sin(S.camYaw);
+      var vx = fx * f + rx * s, vz = fz * f + rz * s;
+      var vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;
+      var sp = 3.7 * Math.min(1, mag) * dt;
+      var nx = S.px + vx * sp, nz = S.pz + vz * sp;
+      if (groundH(nx, S.pz) > -0.45) S.px = nx;
+      if (groundH(S.px, nz) > -0.45) S.pz = nz;
+      S.yaw = angLerp(S.yaw, Math.atan2(vx, vz), 1 - Math.pow(0.0005, dt));
+      camTargetYaw = S.yaw;
+      S.step += sp * 2.6; S.moving = 1;
+    } else { S.moving = 0; }
+    S.py = groundH(S.px, S.pz);
+    if (S.raft && !S.raft.boarded) {
+      if (Math.hypot(S.raft.x - S.px, S.raft.z - S.pz) < 2.6) {
+        if (!S.raft.hinted) { S.raft.hinted = 1; setHint('اضغط على الطوف لتركبه', 5000); }
+      }
+    }
+  } else if (S.mode === 'raft') {
+    var R = S.raft;
+    var throttle = clamp(f, -0.45, 1);
+    R.yaw += (-s) * 1.15 * dt;
+    var speed = 5.0 * throttle;
+    R.x += Math.sin(R.yaw) * speed * dt;
+    R.z += Math.cos(R.yaw) * speed * dt;
+    R.y = waveH(R.x, R.z, S.t);
+    camTargetYaw = R.yaw;
+    S.yaw = R.yaw; S.px = R.x; S.pz = R.z; S.py = R.y;
+    S.step += Math.abs(speed) * dt * 2.0;
+    if (groundH(R.x, R.z) > 0.35) land();
+  }
+  camYaw = angLerp(camYaw, camTargetYaw, 1 - Math.pow(0.004, dt));
+
+  if (hintTimer > 0) { hintTimer -= dt; if (hintTimer <= 0) setHint('', 0); }
+  for (var i = 0; i < nodes.length; i++) if (nodes[i].taken && nodes[i].anim < 1) nodes[i].anim += dt * 3;
+}
+
+// ---------- render ----------
+var W = 1, H = 1, renderScale = 1, fpsAcc = 0, fpsN = 0, lastPerf = 0;
+window.__stats = { fps: 0, frames: 0, tris: 0 };
+
+function resize() {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2) * renderScale;
+  var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+  if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
+  W = canvas.width; H = canvas.height;
+}
+window.addEventListener('resize', resize);
+
+function drawLit(vboObj, model, caustic) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, vboObj.buf);
+  gl.vertexAttribPointer(litP.a.aPos, 3, gl.FLOAT, false, 36, 0);
+  gl.vertexAttribPointer(litP.a.aNrm, 3, gl.FLOAT, false, 36, 12);
+  gl.vertexAttribPointer(litP.a.aCol, 3, gl.FLOAT, false, 36, 24);
+  gl.uniformMatrix4fv(litP.u.uModel, false, model);
+  gl.uniform1f(litP.u.uCaustic, caustic ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLES, 0, vboObj.count);
+}
+
+function render() {
+  resize();
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(FOG[0], FOG[1], FOG[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  var aspect = W / H;
+  var proj = M.persp(74 * Math.PI / 180, aspect, 0.4, 340);
+  var hd = camDist * Math.cos(camPitch);
+  var eyeY = (S.mode === 'raft' ? S.py + 0.8 : S.py) + camDist * Math.sin(camPitch);
+  var eye = [S.px - Math.sin(camYaw) * hd, eyeY, S.pz - Math.cos(camYaw) * hd];
+  var look = [S.px + Math.sin(camYaw) * 3.4, (S.mode === 'raft' ? S.py : S.py + 1.4), S.pz + Math.cos(camYaw) * 3.4];
+  var view = M.lookAt(eye, look, [0, 1, 0]);
+  vp = M.mul(proj, view);
+
+  // sky
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
+  gl.useProgram(skyP.p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+  gl.enableVertexAttribArray(skyP.a.aPos);
+  gl.vertexAttribPointer(skyP.a.aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.uniformMatrix4fv(skyP.u.uInvVP, false, inv4(vp));
+  gl.uniform3fv(skyP.u.uCam, eye);
+  gl.uniform3fv(skyP.u.uSun, SUN);
+  gl.uniform3fv(skyP.u.uZenith, [0.045, 0.17, 0.225]);
+  gl.uniform3fv(skyP.u.uHorizon, [0.86, 0.66, 0.47]);
+  gl.uniform3fv(skyP.u.uHaze, [0.70, 0.60, 0.50]);
+  gl.uniform3fv(skyP.u.uSunCol, [1.0, 0.74, 0.46]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // lit geometry
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.useProgram(litP.p);
+  gl.enableVertexAttribArray(litP.a.aPos); gl.enableVertexAttribArray(litP.a.aNrm); gl.enableVertexAttribArray(litP.a.aCol);
+  gl.uniformMatrix4fv(litP.u.uVP, false, vp);
+  gl.uniform3fv(litP.u.uSun, SUN);
+  gl.uniform3fv(litP.u.uSunCol, [1.02, 0.79, 0.55]);
+  gl.uniform3fv(litP.u.uSky, [0.44, 0.52, 0.53]);
+  gl.uniform3fv(litP.u.uGnd, [0.20, 0.19, 0.16]);
+  gl.uniform3fv(litP.u.uFog, FOG);
+  gl.uniform2fv(litP.u.uFogR, [45, 170]);
+  gl.uniform3fv(litP.u.uCam, eye);
+  gl.uniform1f(litP.u.uDepthHalf, depthTex.half);
+  gl.uniform1f(litP.u.uTime, S.t);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depthTex.tex);
+  gl.uniform1i(litP.u.uDepth, 0);
+
+  drawLit(staticVBO, IDENT, true);
+  drawLit(floorVBO, IDENT, true);
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (n.taken && n.anim >= 1) continue;
+    var sc = n.taken ? Math.max(0.001, 1 - n.anim) : 1;
+    drawLit(n.mesh, chain(T(n.x, n.y, n.z), Sc(sc)), false);
+  }
+  if (S.mode !== 'raft' && S.mode !== 'done') {
+    var bob = S.moving ? Math.sin(S.step * 2.2) * 0.05 : 0;
+    var bodyM = chain(T(S.px, S.py + bob, S.pz), Ry(S.yaw), Sc(1));
+    drawLit(bodyVBO, bodyM, false);
+    var swing = S.moving ? Math.sin(S.step * 2.2) * 0.5 : (S.gather ? -0.9 + Math.sin(S.t * 9) * 0.35 : 0.12);
+    drawLit(armVBO, chain(T(S.px, S.py + bob, S.pz), Ry(S.yaw), T(0.235, 1.20, 0), Rx(Math.PI + 0.16 - swing * 0.8)), false);
+    drawLit(armVBO, chain(T(S.px, S.py + bob, S.pz), Ry(S.yaw), T(-0.235, 1.20, 0), Rx(Math.PI + 0.16 + swing * 0.8)), false);
+  }
+  if (S.raft) {
+    var R = S.raft;
+    var ry = R.boarded ? waveH(R.x, R.z, S.t) : 0.12;
+    var roll = Math.sin(S.t * 1.3) * 0.035;
+    drawLit(raftVBO, chain(T(R.x, ry, R.z), Ry(R.yaw), Rx(roll)), false);
+    if (R.boarded) {
+      drawLit(bodyVBO, chain(T(R.x - Math.sin(R.yaw) * 0.1, ry + 0.22, R.z - Math.cos(R.yaw) * 0.1), Ry(R.yaw)), false);
+    }
+  }
+
+  // blob shadows
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.useProgram(shadowP.p);
+  gl.enableVertexAttribArray(shadowP.a.aPos);
+  gl.bindBuffer(gl.ARRAY_BUFFER, disc.buf);
+  gl.vertexAttribPointer(shadowP.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.uniformMatrix4fv(shadowP.u.uVP, false, vp);
+  if (S.mode !== 'raft' && S.mode !== 'done') {
+    gl.uniformMatrix4fv(shadowP.u.uModel, false, chain(T(S.px, S.py + 0.06, S.pz), Sc(0.62)));
+    gl.uniform1f(shadowP.u.uAlpha, 0.34);
+    gl.drawArrays(gl.TRIANGLES, 0, disc.count);
+  }
+  gl.uniform1f(shadowP.u.uAlpha, 0.20);
+  for (var k = 0; k < nodes.length; k++) {
+    var nd = nodes[k];
+    if (nd.taken) continue;
+    var rr = nd.type === 'wood' ? 1.5 : nd.type === 'stone' ? 0.9 : 0.7;
+    gl.uniformMatrix4fv(shadowP.u.uModel, false, chain(T(nd.x, nd.y + 0.06, nd.z), Sc(rr)));
+    gl.drawArrays(gl.TRIANGLES, 0, disc.count);
+  }
+
+  // water
+  gl.useProgram(waterP.p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, water.pos);
+  gl.enableVertexAttribArray(waterP.a.aPos);
+  gl.vertexAttribPointer(waterP.a.aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, water.idx);
+  gl.uniformMatrix4fv(waterP.u.uVP, false, vp);
+  gl.uniform3fv(waterP.u.uCam, eye);
+  gl.uniform3fv(waterP.u.uSun, SUN);
+  gl.uniform3fv(waterP.u.uSunCol, [1.0, 0.76, 0.5]);
+  gl.uniform3fv(waterP.u.uFog, FOG);
+  gl.uniform2fv(waterP.u.uFogR, [60, 185]);
+  gl.uniform3fv(waterP.u.uShallowA, [0.043, 0.41, 0.43]);
+  gl.uniform3fv(waterP.u.uShallowB, [0.035, 0.34, 0.37]);
+  gl.uniform3fv(waterP.u.uDeepA, [0.024, 0.306, 0.333]);
+  gl.uniform3fv(waterP.u.uDeepB, [0.012, 0.19, 0.225]);
+  gl.uniform1f(waterP.u.uTime, S.t);
+  gl.uniform1f(waterP.u.uDepthHalf, depthTex.half);
+  gl.uniform1f(waterP.u.uGlit, 1.0);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depthTex.tex);
+  gl.uniform1i(waterP.u.uDepth, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sparkTex);
+  gl.uniform1i(waterP.u.uSpark, 1);
+  gl.drawElements(gl.TRIANGLES, water.n, gl.UNSIGNED_SHORT, 0);
+  gl.depthMask(true);
+  window.__stats.tris = staticVBO.count / 3 + water.n / 3;
+}
+
+// ---------- loop ----------
+var last = 0;
+function frame(ts) {
+  var dt = last ? Math.min((ts - last) / 1000, 0.06) : 0.016;
+  last = ts;
+  update(dt);
+  render();
+  window.__stats.frames++;
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 0.5) {
+    var fps = fpsN / fpsAcc;
+    window.__stats.fps = Math.round(fps);
+    if (S.started && fps < 34 && renderScale > 0.62) { renderScale *= 0.84; resize(); }
+    fpsAcc = 0; fpsN = 0;
+  }
+  requestAnimationFrame(frame);
+}
+
+document.getElementById('go').addEventListener('click', function () {
+  if (S.started) return;
+  S.started = true;
+  elSplash.classList.add('gone');
+  setHint('اجمع الخشب والحجر والألياف من الشاطئ', 8000);
+  requestAnimationFrame(function (t) { last = t; frame(t); });
+});
+resize();
+render();
+window.__S = S;
+window.__dbg = function (o) { for (var k in o) if (k in S) S[k] = o[k]; };
+})();
+
+</script>
+</body>
+</html>
