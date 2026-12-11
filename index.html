@@ -1024,7 +1024,7 @@ var W = 1, H = 1, renderScale = 1, fpsAcc = 0, fpsN = 0, lastPerf = 0;
 window.__stats = { fps: 0, frames: 0, tris: 0 };
 
 function resize() {
-  var dpr = Math.min(window.devicePixelRatio || 1, 2) * renderScale;
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * renderScale;
   var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
   if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
   W = canvas.width; H = canvas.height;
