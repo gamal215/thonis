@@ -160,6 +160,9 @@ function islandH(isl, x, z) {
   h += w * smooth(-2.0, 3.0, h);
   // bumps on land
   h += (vnoise(x * 0.16, z * 0.16) - 0.5) * 0.55 * smooth(0.4, 2.2, h);
+  // wide, gentle beach apron around the waterline
+  var apron = h * 0.34 + 0.30;
+  h = lerp(apron, h, smooth(2.8, 6.0, h));
   return h;
 }
 function segDist(px, pz, ax, az, bx, bz) {
@@ -248,7 +251,7 @@ Builder.prototype.cyl = function (cx, cy, cz, r0, r1, h, seg, col, jit, tilt) {
 Builder.prototype.mesh = function () { return new Float32Array(this.d); };
 
 var C = {
-  sandWet: [0.62, 0.60, 0.53], sand: [0.84, 0.79, 0.73], sand2: [0.80, 0.74, 0.66],
+  sandWet: [0.62, 0.60, 0.53], sand: [0.79, 0.74, 0.66], sand2: [0.73, 0.67, 0.59],
   gLight: [0.49, 0.62, 0.43], gMid: [0.31, 0.49, 0.36], gDark: [0.16, 0.31, 0.22],
   autumn: [0.72, 0.67, 0.56], trunk: [0.36, 0.27, 0.19], rock: [0.55, 0.55, 0.51],
   reed: [0.42, 0.55, 0.36], reedTip: [0.66, 0.73, 0.55],
@@ -261,11 +264,11 @@ function terrainColor(h, x, z) {
   var n = vnoise(x * 0.12, z * 0.12);
   var c;
   if (h < 0.05) c = C.sandWet;
-  else if (h < 2.1) c = n > 0.5 ? C.sand : C.sand2;
-  else if (h < 2.9) c = mix3(C.sand, C.gLight, (h - 2.1) / 0.8);
-  else if (h < 3.7) c = mix3(C.gLight, C.gMid, (h - 2.9) / 0.8);
-  else c = mix3(C.gMid, C.gDark, clamp((h - 2.6) / 2.2, 0, 1));
-  if (h > 1.2 && n > 0.72) c = mix3(c, C.autumn, 0.45);
+  else if (h < 3.05) c = n > 0.5 ? C.sand : C.sand2;
+  else if (h < 3.62) c = mix3(C.sand, C.gLight, (h - 3.05) / 0.57);
+  else if (h < 4.02) c = mix3(C.gLight, C.gMid, (h - 3.52) / 0.50);
+  else c = mix3(C.gMid, C.gDark, clamp((h - 3.70) / 1.5, 0, 1));
+  if (h > 1.6 && n > 0.74) c = mix3(c, C.autumn, 0.45);
   return c;
 }
 function mix3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
@@ -640,12 +643,12 @@ function place(isl, count, hmin, hmax, spread) {
 
 // island 1: the starting island
 var isl1 = ISLANDS[0];
-var trees1 = place(isl1, 8, 2.5, 5.0, 4.2);
+var trees1 = place(isl1, 8, 3.0, 7.0, 3.4);
 var rocks1 = place(isl1, 4, 0.35, 1.5, 4.0);
 var reeds1 = place(isl1, 5, 0.25, 1.3, 3.4);
 // island 2: the far island
 var isl2 = ISLANDS[1];
-var trees2 = place(isl2, 7, 2.5, 5.0, 4.4);
+var trees2 = place(isl2, 7, 2.9, 7.0, 3.6);
 
 for (var i = 0; i < trees1.length; i++) {
   var t = trees1[i];
@@ -681,11 +684,24 @@ var SPAWN = (function () {
     for (var sgn = 1; sgn >= -1 && !pick; sgn -= 2) {
       var ang = base + a * sgn, ddx = Math.sin(ang), ddz = Math.cos(ang);
       var r = 6;
-      for (; r < 46; r += 0.3) if (islandH(ISLANDS[0], ISLANDS[0].cx + ddx * r, ISLANDS[0].cz + ddz * r) < 0.62) break;
-      var px = ISLANDS[0].cx + ddx * (r - 0.7), pz = ISLANDS[0].cz + ddz * (r - 0.7);
+      for (; r < 46; r += 0.3) if (islandH(ISLANDS[0], ISLANDS[0].cx + ddx * r, ISLANDS[0].cz + ddz * r) < 0.42) break;
+      var px = ISLANDS[0].cx + ddx * (r - 1.8), pz = ISLANDS[0].cz + ddz * (r - 1.8);
+      // the camera sits inland of the player: the ground behind him must stay
+      // sand all the way across the frame, not just straight back
+      var minDepth = 99;
+      for (var o = -2; o <= 2; o++) {
+        var oa = ang + o * 0.16, ox = Math.sin(oa), oz = Math.cos(oa), dep = 0;
+        for (var q = 0; q < 15; q += 0.5) {
+          if (islandH(ISLANDS[0], px - ox * q, pz - oz * q) > 3.20) break;
+          dep = q;
+        }
+        if (dep < minDepth) minDepth = dep;
+      }
+      if (minDepth < 7.5) continue;
       var clear = true;
       for (var i = 0; i < nodes.length; i++) {
-        if (Math.hypot(nodes[i].x - px, nodes[i].z - pz) < 8.0) { clear = false; break; }
+        var lim = nodes[i].type === 'wood' ? 12 : 5;
+        if (Math.hypot(nodes[i].x - px, nodes[i].z - pz) < lim) { clear = false; break; }
       }
       if (clear) pick = [px, pz, ang];
     }
@@ -707,13 +723,13 @@ function ringPlace(isl, count, targetH) {
 }
 (function () {
   var i, p;
-  var palms1 = ringPlace(isl1, 11, 2.2);
+  var palms1 = ringPlace(isl1, 11, 2.7);
   for (i = 0; i < palms1.length; i++) {
     p = palms1[i];
     if (Math.hypot(p[0] - SPAWN[0], p[1] - SPAWN[1]) < 19) continue;
     buildPalm(staticB, p[0], p[1], p[2], 1.0 + hash2(p[0], p[1]) * 0.25);
   }
-  var palms2 = ringPlace(isl2, 7, 1.9);
+  var palms2 = ringPlace(isl2, 7, 2.6);
   for (i = 0; i < palms2.length; i++) { p = palms2[i]; buildPalm(staticB, p[0], p[1], p[2], 1.0 + hash2(p[0], p[1]) * 0.25); }
   var dec1 = place(isl1, 7, 0.1, 1.4, 3.0);
   for (i = 0; i < dec1.length; i++) {
@@ -848,7 +864,7 @@ var S = {
 // spawn point computed during world build (SPAWN)
 
 S.px = SPAWN[0]; S.pz = SPAWN[1]; S.yaw = SPAWN[2]; S.camYaw = S.yaw; S.py = groundH(S.px, S.pz);
-var camDist = 9.6, camPitch = 21 * Math.PI / 180, camTargetYaw = S.yaw, camYaw = S.yaw;
+var camDist = 8.6, camPitch = 40 * Math.PI / 180, camTargetYaw = S.yaw, camYaw = S.yaw;
 var vp = new Float32Array(16);
 
 function waveH(x, z, t) {
